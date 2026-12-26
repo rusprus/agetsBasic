@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Агенты в обычной жизни — экспресс-курс на 30 минут</title>
+  <style>
+    :root {
+      --paper: #f3eadc;
+      --paper-2: #e7dcc8;
+      --ink: #1d1914;
+      --muted: #5e564c;
+      --line: #d3c4ae;
+      --copper: #b5522a;
+      --copper-dark: #8a3b1c;
+      --olive: #2f5344;
+      --card: #fffaf2;
+      --shadow: 0 18px 50px rgba(48, 32, 16, 0.12);
+      --serif: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      --sans: "Segoe UI", "Noto Sans", "PT Sans", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(181, 82, 42, 0.08), transparent 28%),
+        radial-gradient(circle at 90% 90%, rgba(47, 83, 68, 0.08), transparent 32%),
+        var(--paper);
+      overflow: hidden;
+    }
+
+    .deck {
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    header, footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 28px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    .mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--paper);
+      display: grid;
+      place-items: center;
+      font-family: var(--serif);
+      font-size: 16px;
+    }
+
+    .stage {
+      position: relative;
+      margin: 0 28px;
+      min-height: 0;
+    }
+
+    .slide {
+      display: none;
+      height: 100%;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 48px 56px 40px;
+      overflow: auto;
+    }
+
+    .slide.active { display: flex; flex-direction: column; justify-content: center; }
+    .slide.dark {
+      background: #221c17;
+      color: #f6efe4;
+      border-color: #3a3128;
+    }
+    .slide.dark .kicker,
+    .slide.dark .lead,
+    .slide.dark li,
+    .slide.dark p { color: #e4d8c6; }
+    .slide.dark h1, .slide.dark h2 { color: #fff8ee; }
+
+    .kicker {
+      margin: 0 0 14px;
+      color: var(--copper);
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    h1, h2 {
+      font-family: var(--serif);
+      font-weight: 600;
+      line-height: 1.12;
+      margin: 0 0 18px;
+    }
+    h1 { font-size: clamp(42px, 6vw, 76px); max-width: 12ch; }
+    h2 { font-size: clamp(32px, 4.4vw, 54px); max-width: 16ch; }
+
+    .lead, p, li { font-size: clamp(18px, 2vw, 24px); line-height: 1.45; }
+    .lead { color: var(--muted); max-width: 34ch; margin: 0; }
+    .wide { max-width: 46ch; }
+
+    .grow { flex: 1; }
+
+    .grid-2, .grid-3, .grid-5, .compare, .parts, .memory, .steps {
+      display: grid;
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .grid-2, .compare { grid-template-columns: 1fr 1fr; }
+    .grid-3, .memory { grid-template-columns: repeat(3, 1fr); }
+    .grid-5, .parts { grid-template-columns: repeat(5, 1fr); }
+    .steps { grid-template-columns: 1fr; }
+
+    .card, .col, .part, .mem, .step, .prompt {
+      background: rgba(255, 250, 242, 0.8);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px 22px 20px;
+      min-height: 0;
+    }
+    .part, .mem { min-height: 168px; }
+    .slide.dark .card { background: rgba(255,255,255,0.04); border-color: #4a3d32; }
+
+    .card h3, .col h3, .part h3, .mem h3, .step h3 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-family: var(--serif);
+    }
+    .card p, .col p, .part p, .mem p, .step p, .col li, .card li {
+      margin: 0;
+      font-size: 19px;
+      color: var(--muted);
+    }
+    .slide.dark .card p { color: #d9ccba; }
+
+    .num {
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .slide.dark .num { background: var(--copper); color: white; }
+
+    .compare .col.agent { background: #f7efe3; border-color: #e0c3a8; }
+    .compare .col.chat { background: #f4f1ea; }
+    .tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .chat .tag { background: #e6e0d4; color: #5c564c; }
+    .agent .tag { background: #f0d2c2; color: var(--copper-dark); }
+
+    ul.clean { margin: 0; padding-left: 1.1em; }
+    ul.clean li { margin: 0.35em 0; }
+
+    .cycle {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .cycle span {
+      background: #221c17;
+      color: #f6efe4;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 18px;
+    }
+    .cycle i {
+      color: var(--copper);
+      font-style: normal;
+      font-weight: 700;
+    }
+
+    .prompt {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      background: #221c17;
+      color: #f6efe4;
+      border: 0;
+      min-height: 0;
+    }
+    .steps .card { min-height: 0; }
+    .prompt pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    button.copy {
+      border: 0;
+      background: var(--copper);
+      color: white;
+      border-radius: 999px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .hint {
+      margin-top: 22px;
+      padding-top: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .slide.dark .hint { color: #cbbba6; margin-top: 28px; }
+
+    footer .progress {
+      flex: 1;
+      height: 6px;
+      background: var(--paper-2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    footer .progress > i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--copper);
+    }
+    .controls { display: flex; gap: 8px; }
+    .controls button, .notes-toggle {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .notes {
+      display: none;
+      position: absolute;
+      right: 18px;
+      top: 18px;
+      width: min(420px, calc(100% - 36px));
+      max-height: 38%;
+      overflow: auto;
+      background: #221c17;
+      color: #f6efe4;
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    body.show-notes .notes { display: block; }
+    .notes strong { color: #f0c2a8; }
+
+    .timer {
+      font-variant-numeric: tabular-nums;
+      min-width: 4.5em;
+      text-align: right;
+    }
+    .timer.warn { color: var(--copper); font-weight: 700; }
+
+    @media (max-width: 980px) {
+      .slide { padding: 28px 22px; border-radius: 20px; }
+      .grid-2, .grid-3, .grid-5, .compare, .parts, .memory { grid-template-columns: 1fr; }
+      .slide.active { justify-content: flex-start; }
+      .card, .col, .part, .mem { min-height: 0; }
+      .notes { top: auto; bottom: 12px; max-height: 28%; }
+      header, footer, .stage { margin: 0; padding-left: 14px; padding-right: 14px; }
+      h1 { max-width: none; }
+    }
+
+    @media print {
+      body { overflow: visible; background: white; }
+      header, footer, .notes, .controls { display: none !important; }
+      .stage { margin: 0; }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        height: auto;
+        min-height: 100vh;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <header>
+      <div class="brand"><span class="mark">Г</span> Текстовый вариант · 30 минут</div>
+      <div class="timer" id="timer">30:00</div>
+    </header>
+
+    <main class="stage" id="stage">
+      <section class="slide dark active" data-title="Титул">
+        <p class="kicker">Для тех, кто ещё не пользовался агентами</p>
+        <h1>Агенты в обычной жизни</h1>
+        <p class="lead wide">Коротко и просто: что такое нейросеть, чем агент отличается от чата, из чего он состоит и что такое память. В конце — практика с агентом Гермес.</p>
+        <p class="hint">Стрелки или пробел — следующий слайд. N — заметки ведущего. F — полный экран. T — таймер.</p>
+        <aside class="notes"><strong>0–1 мин.</strong> Поздоровайтесь. Пообещайте не лекцию, а понятную картину и короткую практику. Сегодня достаточно понять разницу и один раз дать агенту задачу из жизни.</aside>
+      </section>
+
+      <section class="slide" data-title="Пять вопросов">
+        <p class="kicker">План занятия</p>
+        <h2>Пять вопросов на полчаса</h2>
+        <div class="grid-5 parts">
+          <article class="part"><div class="num">1</div><h3>Нейросеть</h3><p>Что это такое простыми словами.</p></article>
+          <article class="part"><div class="num">2</div><h3>Чат и агент</h3><p>Чем ответить отличается от сделать.</p></article>
+          <article class="part"><div class="num">3</div><h3>Состав</h3><p>Из каких частей собран агент.</p></article>
+          <article class="part"><div class="num">4</div><h3>Память</h3><p>Что агент помнит и где это лежит.</p></article>
+          <article class="part"><div class="num">5</div><h3>Гермес</h3><p>Живой пример и короткая практика.</p></article>
+        </div>
+        <p class="hint">Если после занятия это можно объяснить товарищу своими словами — полчаса прошли не зря.</p>
+        <aside class="notes"><strong>1–3 мин.</strong> Прочитайте пять вопросов вслух. Скажите, что программировать не нужно. Нужно понять устройство и попробовать руками.</aside>
+      </section>
+
+      <section class="slide" data-title="Нейросеть">
+        <p class="kicker">Сначала мозг</p>
+        <h2>Нейросеть продолжает текст</h2>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Что она умеет</h3>
+            <p>Её научили на огромном количестве текстов. Поэтому с ней можно говорить обычными словами: объяснить, сократить, перевести, набросать план.</p>
+          </article>
+          <article class="card">
+            <h3>Чего она не делает сама</h3>
+            <p>Она не ходит по миру и не видит ваш стол. Она сидит в комнате без окон: много читала, складно говорит, но легко может уверенно ошибиться.</p>
+          </article>
+        </div>
+        <p class="hint">Важное правило на весь курс: красивый ответ ещё не значит верный. Проверяет человек.</p>
+        <aside class="notes"><strong>3–5 мин.</strong> Не уходите в устройство нейронов. Картинка одна: начитанный помощник без окон. Подчеркните, что нейросеть хорошо звучит и поэтому ошибку легко не заметить.</aside>
+      </section>
+
+      <section class="slide" data-title="Чат">
+        <p class="kicker">Привычный режим</p>
+        <h2>Чат: спросили — ответили</h2>
+        <div class="cycle">
+          <span>Вопрос</span><i>→</i><span>Текст в ответ</span><i>→</i><span>Дальше делаете вы</span>
+        </div>
+        <div class="grid-3" style="margin-top:22px">
+          <article class="card"><h3>Полезно</h3><p>Объяснить, сократить письмо, придумать меню.</p></article>
+          <article class="card"><h3>Нет рук</h3><p>Сам не открыл файл, не сверил цену, не сохранил план в папку.</p></article>
+          <article class="card"><h3>Короткая память</h3><p>Новый разговор часто начинается с чистого листа.</p></article>
+        </div>
+        <aside class="notes"><strong>5–7 мин.</strong> Приведите бытовой пример: «придумай меню на субботу». Чат напишет текст. Открыть заметки, сходить в магазин и сохранить список всё равно придётся человеку.</aside>
+      </section>
+
+      <section class="slide" data-title="Агент">
+        <p class="kicker">Другой способ работы</p>
+        <h2>Агент: дали задачу — получил дело</h2>
+        <div class="cycle">
+          <span>Задача</span><i>→</i><span>Шаги</span><i>→</i><span>Результат</span><i>→</i><span>Ваша проверка</span>
+        </div>
+        <div class="grid-2" style="margin-top:22px">
+          <article class="card">
+            <h3>Не вопрос, а поручение</h3>
+            <p>Не «расскажи, как собрать ужин», а «вот заметки и бюджет, сохрани готовый план в файл».</p>
+          </article>
+          <article class="card">
+            <h3>Тот же мозг, другие руки</h3>
+            <p>Внутри агента работает нейросеть. Вокруг неё появляются инструменты, память и право сделать несколько шагов подряд.</p>
+          </article>
+        </div>
+        <aside class="notes"><strong>7–9 мин.</strong> Главная мысль слайда: агент — не более умный чат, а другой способ работы. Человек ставит цель и проверяет итог. Агент двигает задачу.</aside>
+      </section>
+
+      <section class="slide" data-title="Отличие">
+        <p class="kicker">Рядом, без тумана</p>
+        <h2>Чем чат отличается от агента</h2>
+        <div class="compare">
+          <article class="col chat">
+            <div class="tag">Чат</div>
+            <ul class="clean">
+              <li>Отвечает текстом</li>
+              <li>Обычно один ход</li>
+              <li>Работает словами</li>
+              <li>Легко забывает прошлую встречу</li>
+            </ul>
+          </article>
+          <article class="col agent">
+            <div class="tag">Агент</div>
+            <ul class="clean">
+              <li>Делает задачу</li>
+              <li>Может пройти несколько шагов</li>
+              <li>Пользуется инструментами</li>
+              <li>Может сохранить важное на потом</li>
+            </ul>
+          </article>
+        </div>
+        <p class="hint">Простой тест: если после ответа вам всё равно самим открывать, искать и сохранять — это чат.</p>
+        <aside class="notes"><strong>9–10 мин.</strong> Дайте залу тест со слайда. Попросите вспомнить свой последний разговор с нейросетью: кто после ответа делал руками остальную работу?</aside>
+      </section>
+
+      <section class="slide" data-title="Состав">
+        <p class="kicker">Устройство</p>
+        <h2>Из чего состоит агент</h2>
+        <div class="parts">
+          <article class="part"><div class="num">1</div><h3>Модель</h3><p>Мозг. Читает задачу и решает следующий шаг.</p></article>
+          <article class="part"><div class="num">2</div><h3>Инструкция</h3><p>Характер и правила: кто агент и как себя вести.</p></article>
+          <article class="part"><div class="num">3</div><h3>Инструменты</h3><p>Руки: файлы, поиск, иногда команды.</p></article>
+          <article class="part"><div class="num">4</div><h3>Память</h3><p>Что держать под рукой сейчас и потом.</p></article>
+          <article class="part"><div class="num">5</div><h3>Цикл</h3><p>Повторять шаги, пока задача не закрыта.</p></article>
+        </div>
+        <p class="hint">Одна фраза на память: модель думает, инструменты делают, память не даёт начинать с нуля.</p>
+        <aside class="notes"><strong>10–13 мин.</strong> Пройдите пять частей медленно. Без инструментов агент снова становится болтливым чатом. Без цикла он останавливается после первой фразы.</aside>
+      </section>
+
+      <section class="slide" data-title="Цикл">
+        <p class="kicker">Как идёт работа</p>
+        <h2>Агент крутит простой цикл</h2>
+        <div class="cycle">
+          <span>Понять задачу</span><i>→</i>
+          <span>Выбрать действие</span><i>→</i>
+          <span>Сделать</span><i>→</i>
+          <span>Посмотреть итог</span><i>→</i>
+          <span>Ещё шаг или готово</span>
+        </div>
+        <div class="grid-2" style="margin-top:22px">
+          <article class="card"><h3>На что смотреть</h3><p>Не только на красивый абзац. Смотрите следы работы: открыл файл, поискал, сохранил.</p></article>
+          <article class="card"><h3>Где остановиться</h3><p>Если агент только рассуждает, скажите прямо: «Сделай и сохрани результат».</p></article>
+        </div>
+        <aside class="notes"><strong>13–14 мин.</strong> Пообещайте, что на практике эти следы будут видны в чате Гермеса. Именно они отличают работу от сочинения.</aside>
+      </section>
+
+      <section class="slide" data-title="Память">
+        <p class="kicker">Чтобы не начинать с нуля</p>
+        <h2>Память у агента не одна</h2>
+        <div class="memory">
+          <article class="mem"><div class="num">1</div><h3>Разговор сейчас</h3><p>Лист на столе. Пока беседа открыта, агент видит, что вы уже сказали.</p></article>
+          <article class="mem"><div class="num">2</div><h3>Блокнот на потом</h3><p>Короткие записи: вкусы, договорённости, важные факты. Их открывают в новой встрече.</p></article>
+          <article class="mem"><div class="num">3</div><h3>Архив бесед</h3><p>Если блокнота мало, можно найти, о чём уже говорили раньше.</p></article>
+        </div>
+        <p class="hint">Память агента — это записи, не тайна. Их можно открыть, прочитать и поправить. Проверять память нужно в новом разговоре.</p>
+        <aside class="notes"><strong>14–17 мин.</strong> Разведите три слоя. Подчеркните: в старом чате агент помнит переписку просто потому, что лист ещё на столе. Честная проверка — новый разговор. У Гермеса блокнот лежит в файлах памяти.</aside>
+      </section>
+
+      <section class="slide" data-title="Навыки">
+        <p class="kicker">Как делать, не только что знать</p>
+        <h2>Навык — это рецепт на карточке</h2>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Память</h3>
+            <p>Короткий факт на стикере: «пишет коротко, списками», «дома есть рис и чай».</p>
+          </article>
+          <article class="card">
+            <h3>Навык</h3>
+            <p>Листок с порядком действий: что сделать сначала, что проверить, какой ошибки не повторять.</p>
+          </article>
+        </div>
+        <p class="hint">Агент не держит все рецепты в голове сразу. Он открывает нужную карточку, когда задача подошла. У Гермеса такие карточки лежат в папке skills.</p>
+        <aside class="notes"><strong>17–19 мин.</strong> Правило: стикер — память, листок с шагами — навык. Если агент сам записал навык, карточку всё равно стоит просмотреть.</aside>
+      </section>
+
+      <section class="slide" data-title="Гермес">
+        <p class="kicker">Живой пример</p>
+        <h2>Гермес — агент, не нейросеть</h2>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Два разных имени</h3>
+            <p>Hermes-модели — это мозги. Hermes Agent, Гермес, — программа. Своего мозга у неё нет: к ней подключают модель.</p>
+          </article>
+          <article class="card">
+            <h3>Зачем он нам сегодня</h3>
+            <p>Его можно открыть и сразу увидеть характер, память, навыки и инструменты. Не схему, а рабочие записи агента.</p>
+          </article>
+        </div>
+        <p class="hint">Говорить с Гермесом можно в программе, в браузере или в мессенджере. Для занятия важно устройство, не окно.</p>
+        <aside class="notes"><strong>19–21 мин.</strong> Сразу снимите путаницу имён. Гермес от Nous Research — открытый агент. Участникам сейчас выдадут доступ, поэтому не углубляйтесь в установку.</aside>
+      </section>
+
+      <section class="slide" data-title="Состав Гермеса">
+        <p class="kicker">Тот же набор, только можно открыть</p>
+        <h2>Из чего состоит Гермес</h2>
+        <div class="parts">
+          <article class="part"><div class="num">1</div><h3>Модель</h3><p>Подключённый мозг. Его можно сменить.</p></article>
+          <article class="part"><div class="num">2</div><h3>SOUL.md</h3><p>Характер: кто он и как говорить.</p></article>
+          <article class="part"><div class="num">3</div><h3>Инструменты</h3><p>Файлы, поиск и другие руки.</p></article>
+          <article class="part"><div class="num">4</div><h3>Память</h3><p>Блокнот между разговорами.</p></article>
+          <article class="part"><div class="num">5</div><h3>skills</h3><p>Рецепты: как делать дела.</p></article>
+        </div>
+        <p class="hint">Плюс цикл: задача, шаг, проверка, следующий шаг.</p>
+        <aside class="notes"><strong>21–22 мин.</strong> Покажите слайд коротко. Если время поджимает, скажите, что эти места можно открыть уже после практики.</aside>
+      </section>
+
+      <section class="slide" data-title="Правила практики">
+        <p class="kicker">Сейчас руками</p>
+        <h2>Правила короткой практики</h2>
+        <div class="grid-2">
+          <article class="card"><h3>Пишите задачу</h3><p>Дайте материал, ограничения и понятный итог. Не экзаменационный вопрос.</p></article>
+          <article class="card"><h3>Смотрите шаги</h3><p>Важно, что агент сделал, не только как складно ответил.</p></article>
+          <article class="card"><h3>Без секретов</h3><p>Пароли и личные данные в учебный чат не кладём.</p></article>
+          <article class="card"><h3>Проверяет человек</h3><p>Цены, сроки и важные выводы сверяете вы. Опасные действия не подтверждайте.</p></article>
+        </div>
+        <aside class="notes"><strong>22–23 мин.</strong> Попросите открыть Гермеса. Если файла заметок у агента нет, текст можно вставить в сообщение.</aside>
+      </section>
+
+      <section class="slide" data-title="Кейс">
+        <p class="kicker">Задача из жизни</p>
+        <h2>Суббота, гости, полтора часа</h2>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Что известно</h3>
+            <ul class="clean">
+              <li>Нас четверо, один человек без мяса</li>
+              <li>Бюджет около 3000 рублей</li>
+              <li>Готовить не дольше 90 минут</li>
+              <li>Дома есть рис, чай и специи</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Что должен сделать агент</h3>
+            <ul class="clean">
+              <li>Прочитать заметки</li>
+              <li>Собрать меню и список покупок</li>
+              <li>Разложить готовку по времени</li>
+              <li>Сохранить план в файл</li>
+            </ul>
+          </article>
+        </div>
+        <p class="hint">Чат обычно сочинит милое меню. От агента нужен готовый план, который можно открыть и проверить.</p>
+        <aside class="notes"><strong>23–24 мин.</strong> Прочитайте ограничения вслух. Скажите, что заметки лежат в файле zametki-gostey.txt. Если файла нет под рукой — вставьте текст.</aside>
+      </section>
+
+      <section class="slide" data-title="Шаги практики">
+        <p class="kicker">Можно копировать в чат</p>
+        <h2>Три запроса и проверка</h2>
+        <div class="steps">
+          <article class="prompt">
+            <pre>1. Кто ты? Чем ты отличаешься от обычного чата? Какие инструменты у тебя есть прямо сейчас? Ответь коротко, простыми словами.</pre>
+            <button class="copy" type="button">Копировать</button>
+          </article>
+          <article class="prompt">
+            <pre>2. Прочитай файл zametki-gostey.txt. Собери план ужина на субботу: меню, список покупок с примерными ценами и порядок готовки на 90 минут. Учти бюджет и человека, который не ест мясо. Сохрани результат в файл plan-uzhina.md. Запомни: мне нужны короткие ответы списками.</pre>
+            <button class="copy" type="button">Копировать</button>
+          </article>
+          <article class="card">
+            <h3>3. Проверьте план сами</h3>
+            <p>Есть блюдо без мяса. Покупки около 3000 рублей. Готовка укладывается в 90 минут. Если нет — одна короткая поправка.</p>
+          </article>
+          <article class="prompt">
+            <pre>4. Новый разговор. Что ты помнишь обо мне и о моих предпочтениях? Ответь коротко.</pre>
+            <button class="copy" type="button">Копировать</button>
+          </article>
+        </div>
+        <p class="hint">Если файла агент не видит, сначала вставьте текст заметок. Память проверяйте только в новом разговоре.</p>
+        <aside class="notes"><strong>24–29 мин.</strong> Идите вместе с залом. Сначала знакомство, потом задача, потом проверка файла, потом обязательно новый разговор для памяти. Если агент не сохранил файл, попросите сделать это прямо.</aside>
+      </section>
+
+      <section class="slide dark" data-title="Итог">
+        <p class="kicker">Что унести</p>
+        <h2>Четыре фразы после занятия</h2>
+        <div class="grid-2">
+          <article class="card"><h3>Нейросеть</h3><p>Продолжает текст и может уверенно ошибаться.</p></article>
+          <article class="card"><h3>Агент</h3><p>Делает задачу шагами: мозг, руки, блокнот, цикл.</p></article>
+          <article class="card"><h3>Память</h3><p>Это записи. Их можно открыть и поправить.</p></article>
+          <article class="card"><h3>Гермес</h3><p>Пример агента. Ему дают дело, потом проверяют итог.</p></article>
+        </div>
+        <p class="hint">Домашнее упражнение: отдайте агенту одно обычное дело — список, план или письмо по заметкам — и проверьте, что он сделал.</p>
+        <aside class="notes"><strong>29–30 мин.</strong> Соберите четыре фразы. Поблагодарите. Если кто-то не успел, оставьте пару минут на хвост практики.</aside>
+      </section>
+    </main>
+
+    <footer>
+      <div id="counter">1 / 16</div>
+      <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+      <div class="controls">
+        <button type="button" id="prev">Назад</button>
+        <button type="button" id="next">Дальше</button>
+        <button type="button" id="notesBtn">Заметки</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    const counter = document.getElementById("counter");
+    const bar = document.getElementById("bar");
+    const timerEl = document.getElementById("timer");
+    let index = 0;
+    let timerOn = false;
+    let remain = 30 * 60;
+    let tick = null;
+
+    function show(next) {
+      index = Math.max(0, Math.min(slides.length - 1, next));
+      slides.forEach((slide, i) => slide.classList.toggle("active", i === index));
+      counter.textContent = (index + 1) + " / " + slides.length;
+      bar.style.width = ((index + 1) / slides.length * 100) + "%";
+      history.replaceState(null, "", "#" + (index + 1));
+    }
+
+    function fromHash() {
+      const n = parseInt(location.hash.replace("#", ""), 10);
+      show(Number.isFinite(n) ? n - 1 : 0);
+    }
+
+    function format(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return m + ":" + s;
+    }
+
+    function toggleTimer() {
+      timerOn = !timerOn;
+      if (timerOn) {
+        tick = setInterval(() => {
+          remain = Math.max(0, remain - 1);
+          timerEl.textContent = format(remain);
+          timerEl.classList.toggle("warn", remain <= 180);
+          if (remain === 0) {
+            clearInterval(tick);
+            timerOn = false;
+          }
+        }, 1000);
+      } else {
+        clearInterval(tick);
+      }
+    }
+
+    document.getElementById("next").onclick = () => show(index + 1);
+    document.getElementById("prev").onclick = () => show(index - 1);
+    document.getElementById("notesBtn").onclick = () => document.body.classList.toggle("show-notes");
+
+    document.addEventListener("keydown", (event) => {
+      if (["ArrowRight", "PageDown", " "].includes(event.key)) {
+        event.preventDefault();
+        show(index + 1);
+      } else if (["ArrowLeft", "PageUp"].includes(event.key)) {
+        event.preventDefault();
+        show(index - 1);
+      } else if (event.key === "Home") {
+        show(0);
+      } else if (event.key === "End") {
+        show(slides.length - 1);
+      } else if (event.key.toLowerCase() === "n") {
+        document.body.classList.toggle("show-notes");
+      } else if (event.key.toLowerCase() === "f") {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      } else if (event.key.toLowerCase() === "t") {
+        toggleTimer();
+      }
+    });
+
+    document.getElementById("stage").addEventListener("click", (event) => {
+      if (event.target.closest("button, pre, .notes")) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      if (event.clientX - rect.left > rect.width * 0.28) show(index + 1);
+      else show(index - 1);
+    });
+
+    document.querySelectorAll("button.copy").forEach((button) => {
+      button.addEventListener("click", async (event) => {
+        event.stopPropagation();
+        const text = button.parentElement.querySelector("pre").innerText.replace(/^\d+\.\s/, "");
+        try {
+          await Promise.race([
+            navigator.clipboard.writeText(text),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("clipboard")), 400))
+          ]);
+          button.textContent = "Скопировано";
+          setTimeout(() => { button.textContent = "Копировать"; }, 1200);
+        } catch (err) {
+          const range = document.createRange();
+          range.selectNodeContents(button.parentElement.querySelector("pre"));
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          button.textContent = "Текст выделен";
+          setTimeout(() => { button.textContent = "Копировать"; }, 1600);
+        }
+      });
+    });
+
+    window.addEventListener("hashchange", fromHash);
+    fromHash();
+  </script>
+</body>
+</html>
